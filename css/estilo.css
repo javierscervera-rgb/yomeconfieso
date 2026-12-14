@@ -1021,3 +1021,33 @@ body.yc .juego-modal .velocidad { right: 24px; }
 /* Examen: enlace para ir directamente a todas las preguntas, sin juego */
 body.yc .examen-directo { margin: 14px 0 0; font: 15px/1.5 var(--sans); color: var(--tinta-suave); }
 body.yc .examen-directo a { color: var(--ciruela); font-weight: 600; }
+
+/* Exámenes especiales (Adviento): destacado en portada y en «Elige tu examen» */
+.yc-destacado {
+  display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 14px 18px;
+  border-radius: 16px; background: var(--ciruela); color: #fff !important; text-decoration: none;
+  box-shadow: 0 10px 24px rgba(42,34,56,.18); transition: transform .2s, box-shadow .2s;
+}
+.yc-destacado:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(42,34,56,.24); }
+.yc-destacado small { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E9DDB8; }
+.yc-destacado strong { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1.15; }
+.yc-destacado span { font-size: 14px; opacity: .9; }
+.yc-texto > .yc-destacado { max-width: 460px; }
+
+/* Examen de Adviento */
+.yc-cita-adviento { font-size: 1.35rem; padding: 20px 22px; border-left: 4px solid var(--ciruela); }
+.yc-cita-adviento sup { font: 700 .6em var(--sans); color: var(--ciruela); }
+.yc-adviento-grito {
+  margin: 18px 0 4px; text-align: center; font-family: var(--serif); font-style: italic; font-weight: 600;
+  font-size: 2.4rem !important; line-height: 1 !important; color: var(--ciruela);
+}
+.yc-adviento-apartado { margin: 22px 0; padding: 18px; background: #fff; border: 1px solid #E4DEEC; border-radius: 18px; }
+.yc-adviento-apartado h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-size: clamp(1.5rem, 5vw, 1.9rem); }
+.yc-adviento-apartado h2 .yc-num {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ciruela); color: #fff; font: 700 16px var(--sans);
+}
+.yc-adviento-intro { margin: 0 0 10px; font-style: italic; color: var(--tinta-suave); }
+.yc-adviento-apartado ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.yc-adviento-apartado li { padding-top: 10px; border-top: 1px solid var(--lavanda); line-height: 1.5; }
+.yc-adviento-apartado li strong { color: var(--ciruela); }

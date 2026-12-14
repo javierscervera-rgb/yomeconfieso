@@ -20,6 +20,7 @@ PAGINAS = {
     "3-preguntas": ("Preguntas del examen · yomeconfieso", "Preguntas del examen de conciencia.", False),
     "3-preguntas-jovenes": ("Preguntas del examen · yomeconfieso", "Preguntas del examen de conciencia para jóvenes.", False),
     "3-preguntas-primaria": ("Preguntas del examen · yomeconfieso", "Preguntas del examen de conciencia para chicos y chicas.", False),
+    "examen-adviento": ("Examen de conciencia de Adviento · yomeconfieso", "Examen de conciencia especial de Adviento: «Preparad el camino al Señor» (Is 40, 3-5).", False),
     "comenzar": ("Comenzamos: examen de conciencia · yomeconfieso", "Primera parte de la confesión: el examen de conciencia. Elige tu examen.", False),
     "dolor": ("Dolor de los pecados · yomeconfieso", "Segunda parte de la confesión: el dolor de los pecados.", False),
     "proposito": ("Propósito de la enmienda · yomeconfieso", "Tercera parte de la confesión: el propósito de la enmienda.", False),
@@ -111,6 +112,7 @@ PARTES = [  # (número, nombre, [(slug base, subpaso)])
 TITULOS = {  # título, subtítulo
     "saber-mas": ("Saber más", "Qué es la confesión, sus cinco partes, vídeos y dudas"),
     "comenzar": ("Examen de conciencia", ""),
+    "examen-adviento": ("Examen de conciencia de Adviento", "Preparad el camino al Señor"),
     "2-examen": ("Examen de conciencia", "Para adultos"),
     "2-examen-jovenes": ("Examen de conciencia", "Para jóvenes"),
     "2-examen-primaria": ("Examen de conciencia", "Para chicos y chicas"),
@@ -150,7 +152,11 @@ def variante(slug):
             return v
     return ""
 
+ESPECIALES = {"examen-adviento": "Adviento"}  # exámenes de tiempos litúrgicos: una sola página, sin juego
+
 def parte_de(slug):
+    if slug in ESPECIALES:
+        return 1, "Examen de conciencia", 1, ESPECIALES[slug]
     for n, nombre, subs in PARTES:
         for i, (base, sub) in enumerate(subs):
             if slug == base or slug.startswith(base + "-"):
@@ -158,6 +164,8 @@ def parte_de(slug):
     return None, None, None, None
 
 def href_base(base, slug):
+    if slug in ESPECIALES and base in ("2-examen", "3-preguntas"):
+        return f"/{slug}/"
     v = variante(slug)
     if base in ("2-examen", "3-preguntas") and v:
         return f"/{base}{v}/"
@@ -277,6 +285,11 @@ MENU_PORTADA
     <p class="yc-antetitulo">Examen de conciencia y confesión</p>
     <p class="yc-lema">Tu guía paso a paso para el examen de conciencia y la confesión</p>
     <p class="yc-entradilla">Sin prisas, a tu ritmo. Un examen sencillo, unas preguntas para ti y el diálogo con el sacerdote en la palma de la mano.</p>
+    <a class="yc-destacado" href="/examen-adviento/">
+      <small>Especial Adviento</small>
+      <strong>Examen de conciencia de Adviento</strong>
+      <span>«Preparadle un camino al Señor» (Is 40, 3)</span>
+    </a>
     <div class="yc-portada-botones">
       <a class="yc-boton-par" href="/comenzar/">Comenzamos</a>
       <a class="yc-boton-par" href="/saber-mas/">Saber más</a>
@@ -504,8 +517,45 @@ def construir_comenzar():
   <p>Examinar la conciencia es mirar con calma tu vida a la luz del amor de Dios para reconocer en qué le has fallado a Él, a los demás y a ti mismo desde tu última confesión. No se trata de agobiarte, sino de ver con sinceridad lo que hay en tu corazón para poder ponerlo en manos de Dios.</p>
   <p>Te ayudaremos en dos momentos: primero, un juego sencillo para ordenar unas palabras; después, unas preguntas preparadas según lo que hayas elegido.</p>
 </div>
+<div class="yc-texto"><p class="yc-antetitulo yc-izq">Especial Adviento</p><a class="yc-destacado" href="/examen-adviento/"><strong>Examen de conciencia de Adviento</strong><span>Preguntas para preparar el camino al Señor, sin juego</span></a></div>
 <div class="yc-texto"><p class="yc-antetitulo yc-izq">Elige tu examen</p><div class="yc-examenes yc-examenes-lista">{examenes}</div></div>"""
     escribir("comenzar", documento("comenzar", cuerpo))
+
+ADVIENTO = os.path.join(RAIZ, "herramientas", "examen-adviento.txt")
+
+def construir_adviento():
+    """Examen especial de Adviento: texto del usuario tal cual (herramientas/examen-adviento.txt).
+    Formato: «Is …» cita con números de versículo; «# Título» abre apartado; la primera
+    línea de cada apartado es su introducción; «Etiqueta: texto» son los puntos."""
+    lineas = [l.strip() for l in open(ADVIENTO, encoding="utf-8") if l.strip()]
+    cita, grito, apartados = "", "", []
+    for l in lineas:
+        if l.startswith("Is "):
+            ref, texto = l.split(" ", 2)[1], l.split(" ", 3)[3]
+            texto = re.sub(r"\s(\d+)\s", r' <sup>\1</sup> ', " " + texto).strip()
+            cita = f'<blockquote class="yc-cita-biblica yc-cita-adviento"><sup>3</sup> {texto}<cite>Isaías {ref}, 3-5</cite></blockquote>'
+        elif l.startswith("# "):
+            apartados.append([l[2:], "", []])
+        elif not apartados:
+            grito = l
+        elif not apartados[-1][1]:
+            apartados[-1][1] = l
+        else:
+            etiqueta, texto = l.split(":", 1)
+            apartados[-1][2].append(f"<li><strong>{etiqueta}:</strong>{texto}</li>")
+    secciones = "".join(
+        f'<section class="yc-adviento-apartado"><h2><span class="yc-num">{i}</span>{t}</h2>'
+        f'<p class="yc-adviento-intro">{intro}</p><ul>{"".join(puntos)}</ul></section>'
+        for i, (t, intro, puntos) in enumerate(apartados, 1))
+    cuerpo = f"""<div class="yc-texto yc-lectura">
+  <p class="yc-antetitulo yc-izq">El profeta Isaías</p>
+  {cita}
+  <p class="yc-adviento-grito">{grito}</p>
+  <p>Lee despacio cada apartado y pregúntate, delante de Dios, qué hay de esto en tu vida.</p>
+</div>
+<div class="yc-texto yc-adviento">{secciones}</div>
+<a class="yc-boton" href="/dolor/">Continuar {ICONO_FLECHA}</a>"""
+    escribir("examen-adviento", documento("examen-adviento", cuerpo))
 
 def construir_redirecciones():
     for viejo, nuevo in REDIRECCIONES.items():
@@ -531,5 +581,6 @@ if __name__ == "__main__":
         construir(s)
     construir_saber_mas()
     construir_comenzar()
+    construir_adviento()
     construir_dolor_y_proposito()
     construir_redirecciones()
