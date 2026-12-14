@@ -556,20 +556,26 @@ def construir_adviento():
         f'<section class="yc-adviento-apartado"><h2><span class="yc-num">{i}</span>{t}</h2>'
         f'<p class="yc-adviento-intro">{intro}</p><ul>{"".join(puntos)}</ul></section>'
         for i, (t, intro, puntos) in enumerate(apartados, 1))
-    cuerpo = f"""<div class="yc-texto yc-lectura">
+    cuerpo = f"""<div class="yc-texto yc-lectura" id="adviento-intro">
   <p class="yc-antetitulo yc-izq">El profeta Isaías</p>
   {cita}
   <p class="yc-adviento-grito">{grito}</p>
-  <p>Lee despacio cada apartado y pregúntate, delante de Dios, qué hay de esto en tu vida. En cada pregunta marca si te ha pasado “Muchas veces”, “Algunas veces”, “Pocas veces” o “Nunca”. Lo que marques se guarda solo en este dispositivo y lo verás en el momento de la confesión.</p>
+  <p>Lee despacio cada apartado y pregúntate, delante de Dios, qué hay de esto en tu vida. En cada pregunta marca si te ha pasado “Muchas veces”, “Algunas veces”, “Pocas veces” o “Nunca”; al responder pasarás a la siguiente. Lo que marques se guarda solo en este dispositivo y lo verás en el momento de la confesión.</p>
+  <button type="button" class="yc-boton yc-boton-izq" id="adviento-empezar" hidden>Comenzar</button>
 </div>
-<div class="yc-texto yc-adviento">{secciones}
+<div class="yc-texto yc-adviento" id="adviento-preguntas">
+  <div class="yc-adviento-progreso" hidden><div class="yc-adviento-barra"><span></span></div><p id="contador" class="yc-mini"></p></div>
+  {secciones}
+  <div class="yc-adviento-nav" hidden><button type="button" id="adviento-anterior">← Anterior</button><button type="button" id="adviento-siguiente">Saltar →</button></div>
+  <div id="adviento-final">
   <div class="yc-tarjeta"><label class="yc-tarjeta-titulo" for="textoAdicional">¿Quieres añadir algo más a tu examen?</label><textarea id="textoAdicional" rows="3"></textarea></div>
   <div class="yc-tarjeta"><p class="yc-tarjeta-titulo">Una última cosa: ¿hace cuánto que no te confiesas?</p>
     <div class="yc-tiempo"><select id="tiempoNumero" aria-label="Cantidad">{"".join(f'<option value="{i}">{i}</option>' for i in range(1, 41))}</select>
     <select id="tiempoUnidad" aria-label="Unidad"><option value="días">días</option><option value="semanas">semanas</option><option value="meses">meses</option><option value="años" selected>años</option></select></div></div>
-  <p id="contador" class="yc-mini"></p>
+  <a class="yc-boton yc-boton-izq" id="voy-a-confesarme" href="/dolor/">Voy a confesarme {ICONO_FLECHA}</a>
+  <button type="button" class="yc-adviento-volver" id="adviento-revisar" hidden>← Revisar las respuestas</button>
+  </div>
 </div>
-<a class="yc-boton" id="voy-a-confesarme" href="/dolor/">Voy a confesarme {ICONO_FLECHA}</a>
 <script src="/js/adviento.js?v={hashlib.md5(open(os.path.join(RAIZ, "js", "adviento.js"), "rb").read()).hexdigest()[:8]}"></script>"""
     escribir("examen-adviento", documento("examen-adviento", cuerpo))
 

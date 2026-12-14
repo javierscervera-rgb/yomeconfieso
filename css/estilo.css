@@ -1064,3 +1064,27 @@ body.yc .examen-directo a { color: var(--ciruela); font-weight: 600; }
 @media (min-width: 700px) { .yc-frecuencia { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .yc-tiempo { display: flex; gap: 10px; }
 .yc-tiempo select { min-height: 46px; padding: 0 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--papel); font: 600 1rem var(--sans); color: var(--tinta); }
+
+/* Adviento: una pregunta cada vez (con JavaScript) */
+.adviento-js .yc-adviento:not(.en-marcha) { display: none; }
+.adviento-js .yc-adviento-apartado:not(.actual),
+.adviento-js .yc-adviento-pregunta:not(.actual),
+.adviento-js #adviento-final:not(.actual) { display: none; }
+.adviento-js .yc-adviento-apartado { margin-top: 10px; overflow: hidden; }
+.adviento-js .yc-adviento-apartado li { border-top: none; padding-top: 6px; }
+.yc-adviento-progreso { margin-top: 6px; }
+.yc-adviento-barra { height: 6px; border-radius: 3px; background: #E4DEEC; overflow: hidden; }
+.yc-adviento-barra span { display: block; height: 100%; width: 0; background: var(--ciruela); transition: width .3s; }
+.yc-adviento-progreso .yc-mini { margin-top: 6px !important; }
+.yc-adviento-nav { display: flex; justify-content: space-between; margin: 4px 0 30px; }
+.yc-adviento-nav[hidden] { display: none; }
+.yc-adviento-nav button, .yc-adviento-volver {
+  padding: 10px 4px; border: none; background: none; color: var(--ciruela); font: 600 15px var(--sans); cursor: pointer;
+}
+.yc-adviento-nav button:disabled { visibility: hidden; }
+.yc-adviento-volver { display: block; margin: 0 0 30px; }
+.yc-adviento-volver[hidden] { display: none; }
+.entra-der { animation: yc-entra-der .32s ease-out; }
+.entra-izq { animation: yc-entra-izq .32s ease-out; }
+@keyframes yc-entra-der { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes yc-entra-izq { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
