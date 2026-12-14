@@ -1049,5 +1049,18 @@ body.yc .examen-directo a { color: var(--ciruela); font-weight: 600; }
 }
 .yc-adviento-intro { margin: 0 0 10px; font-style: italic; color: var(--tinta-suave); }
 .yc-adviento-apartado ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.yc-adviento-apartado li { padding-top: 10px; border-top: 1px solid var(--lavanda); line-height: 1.5; }
-.yc-adviento-apartado li strong { color: var(--ciruela); }
+.yc-adviento-apartado ul { gap: 16px; }
+.yc-adviento-apartado li { padding-top: 14px; border-top: 1px solid var(--lavanda); line-height: 1.5; }
+.yc-adviento-punto { margin: 0; font-size: .92rem; color: var(--gris); }
+.yc-adviento-punto strong { color: var(--ciruela); }
+.yc-adviento-q { margin: 6px 0 0; font-family: var(--serif); font-weight: 600; font-size: 1.3rem; line-height: 1.25; color: var(--tinta); }
+.yc-frecuencia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.yc-frecuencia button {
+  min-height: 44px; border-radius: 12px; border: 1px solid var(--borde); background: var(--papel);
+  color: var(--tinta); font: 600 .98rem var(--sans); cursor: pointer;
+}
+.yc-frecuencia button:hover { background: var(--lavanda); }
+.yc-frecuencia button.selected { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+@media (min-width: 700px) { .yc-frecuencia { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.yc-tiempo { display: flex; gap: 10px; }
+.yc-tiempo select { min-height: 46px; padding: 0 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--papel); font: 600 1rem var(--sans); color: var(--tinta); }

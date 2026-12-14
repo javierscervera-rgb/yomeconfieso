@@ -517,7 +517,7 @@ def construir_comenzar():
   <p>Examinar la conciencia es mirar con calma tu vida a la luz del amor de Dios para reconocer en qué le has fallado a Él, a los demás y a ti mismo desde tu última confesión. No se trata de agobiarte, sino de ver con sinceridad lo que hay en tu corazón para poder ponerlo en manos de Dios.</p>
   <p>Te ayudaremos en dos momentos: primero, un juego sencillo para ordenar unas palabras; después, unas preguntas preparadas según lo que hayas elegido.</p>
 </div>
-<div class="yc-texto"><p class="yc-antetitulo yc-izq">Especial Adviento</p><a class="yc-destacado" href="/examen-adviento/"><strong>Examen de conciencia de Adviento</strong><span>Preguntas para preparar el camino al Señor, sin juego</span></a></div>
+<div class="yc-texto"><p class="yc-antetitulo yc-izq">Especial Adviento</p><a class="yc-destacado" href="/examen-adviento/"><strong>Examen de conciencia de Adviento</strong><span>Preguntas para preparar el camino al Señor, sin juego de selección</span></a></div>
 <div class="yc-texto"><p class="yc-antetitulo yc-izq">Elige tu examen</p><div class="yc-examenes yc-examenes-lista">{examenes}</div></div>"""
     escribir("comenzar", documento("comenzar", cuerpo))
 
@@ -526,7 +526,8 @@ ADVIENTO = os.path.join(RAIZ, "herramientas", "examen-adviento.txt")
 def construir_adviento():
     """Examen especial de Adviento: texto del usuario tal cual (herramientas/examen-adviento.txt).
     Formato: «Is …» cita con números de versículo; «# Título» abre apartado; la primera
-    línea de cada apartado es su introducción; «Etiqueta: texto» son los puntos."""
+    línea de cada apartado es su introducción; «Etiqueta: texto» son los puntos y la línea
+    «¿…?» que sigue a cada punto es su pregunta, que se responde como en los demás exámenes."""
     lineas = [l.strip() for l in open(ADVIENTO, encoding="utf-8") if l.strip()]
     cita, grito, apartados = "", "", []
     for l in lineas:
@@ -540,9 +541,17 @@ def construir_adviento():
             grito = l
         elif not apartados[-1][1]:
             apartados[-1][1] = l
+        elif l.startswith("¿"):
+            apartados[-1][2][-1][2] = l
         else:
             etiqueta, texto = l.split(":", 1)
-            apartados[-1][2].append(f"<li><strong>{etiqueta}:</strong>{texto}</li>")
+            apartados[-1][2].append([etiqueta, texto.strip(), ""])
+    assert all(q for _, _, puntos in apartados for _, _, q in puntos), "falta alguna pregunta"
+    opciones = "".join(f'<button type="button">{o}</button>' for o in ("Muchas veces", "Algunas veces", "Pocas veces", "Nunca"))
+    for a in apartados:
+        a[2] = [f'<li class="yc-adviento-pregunta" data-pregunta="{q}"><p class="yc-adviento-punto"><strong>{e}:</strong> {t}</p>'
+                f'<p class="yc-adviento-q">{q}</p><div class="yc-frecuencia" role="group" aria-label="Frecuencia">{opciones}</div></li>'
+                for e, t, q in a[2]]
     secciones = "".join(
         f'<section class="yc-adviento-apartado"><h2><span class="yc-num">{i}</span>{t}</h2>'
         f'<p class="yc-adviento-intro">{intro}</p><ul>{"".join(puntos)}</ul></section>'
@@ -551,10 +560,17 @@ def construir_adviento():
   <p class="yc-antetitulo yc-izq">El profeta Isaías</p>
   {cita}
   <p class="yc-adviento-grito">{grito}</p>
-  <p>Lee despacio cada apartado y pregúntate, delante de Dios, qué hay de esto en tu vida.</p>
+  <p>Lee despacio cada apartado y pregúntate, delante de Dios, qué hay de esto en tu vida. En cada pregunta marca si te ha pasado “Muchas veces”, “Algunas veces”, “Pocas veces” o “Nunca”. Lo que marques se guarda solo en este dispositivo y lo verás en el momento de la confesión.</p>
 </div>
-<div class="yc-texto yc-adviento">{secciones}</div>
-<a class="yc-boton" href="/dolor/">Continuar {ICONO_FLECHA}</a>"""
+<div class="yc-texto yc-adviento">{secciones}
+  <div class="yc-tarjeta"><label class="yc-tarjeta-titulo" for="textoAdicional">¿Quieres añadir algo más a tu examen?</label><textarea id="textoAdicional" rows="3"></textarea></div>
+  <div class="yc-tarjeta"><p class="yc-tarjeta-titulo">Una última cosa: ¿hace cuánto que no te confiesas?</p>
+    <div class="yc-tiempo"><select id="tiempoNumero" aria-label="Cantidad">{"".join(f'<option value="{i}">{i}</option>' for i in range(1, 41))}</select>
+    <select id="tiempoUnidad" aria-label="Unidad"><option value="días">días</option><option value="semanas">semanas</option><option value="meses">meses</option><option value="años" selected>años</option></select></div></div>
+  <p id="contador" class="yc-mini"></p>
+</div>
+<a class="yc-boton" id="voy-a-confesarme" href="/dolor/">Voy a confesarme {ICONO_FLECHA}</a>
+<script src="/js/adviento.js?v={hashlib.md5(open(os.path.join(RAIZ, "js", "adviento.js"), "rb").read()).hexdigest()[:8]}"></script>"""
     escribir("examen-adviento", documento("examen-adviento", cuerpo))
 
 def construir_redirecciones():
